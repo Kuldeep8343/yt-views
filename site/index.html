@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="description" content="Load up to 10 YouTube videos and watch them together in one tab.">
+  <meta name="theme-color" content="#f7f8fc">
+  <title>YouTube Multi-Viewer</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="viewer.js" defer></script>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+      <span>YouTube Multi-Viewer</span>
+    </div>
+  </header>
+
+  <main>
+    <h1>YouTube video wall</h1>
+    <p class="intro">Watch up to 10 YouTube videos together in one tab.</p>
+
+    <div class="workspace">
+      <form class="link-panel" id="link-form">
+        <div class="panel-heading">
+          <h2>Add videos</h2>
+          <span class="count" id="link-count" aria-label="0 of 10 links">0 / 10</span>
+        </div>
+        <label for="links">YouTube links</label>
+        <textarea id="links" rows="7" spellcheck="false" autocomplete="off"
+          autocapitalize="off" aria-describedby="link-hint form-error"
+          placeholder="https://www.youtube.com/watch?v=…"></textarea>
+        <p class="hint" id="link-hint">Paste one link per line. Shorts and live links work too.</p>
+        <p class="error" id="form-error" role="alert" hidden></p>
+        <div class="form-actions">
+          <button class="button primary" type="submit" id="load-button">
+            <span class="glyph grid-glyph" aria-hidden="true"></span>Load videos
+          </button>
+          <button class="button subtle" type="button" id="clear-button" disabled>Clear</button>
+        </div>
+      </form>
+
+      <section class="wall" aria-labelledby="wall-heading">
+        <div class="wall-header">
+          <div class="panel-heading wall-heading">
+            <h2 id="wall-heading">Video wall</h2>
+            <span class="wall-count" id="wall-count">0 videos</span>
+          </div>
+          <div class="wall-actions">
+            <button class="button play-button" type="button" id="play-button" disabled>
+              <span class="glyph play-glyph" aria-hidden="true"></span>Play all
+            </button>
+            <button class="button outline" type="button" id="pause-button" disabled>
+              <span class="glyph pause-glyph" aria-hidden="true"></span>Pause all
+            </button>
+          </div>
+        </div>
+        <p class="notice" id="wall-notice" role="status" hidden></p>
+        <div class="empty-wall" id="empty-wall">
+          <div class="empty-icon" aria-hidden="true">
+            <i><b></b></i><i><b></b></i><i><b></b></i><i><b></b></i>
+          </div>
+          <h3>No videos loaded</h3>
+          <p>Paste your links, then select <strong>Load videos</strong> to set up the wall.</p>
+        </div>
+        <div class="players" id="players" hidden></div>
+      </section>
+    </div>
+  </main>
+
+  <template id="player-template">
+    <article class="player-card">
+      <div class="player-frame"></div>
+      <div class="player-details">
+        <div class="player-label"><strong class="player-title"></strong><span class="player-state"></span></div>
+        <a class="youtube-link" target="_blank" rel="noopener">Open on YouTube</a>
+      </div>
+    </article>
+  </template>
+</body>
+</html>
