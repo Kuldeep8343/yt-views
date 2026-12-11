@@ -27,6 +27,8 @@ const formError = document.querySelector("#form-error");
 const clearButton = document.querySelector("#clear-button");
 const playButton = document.querySelector("#play-button");
 const pauseButton = document.querySelector("#pause-button");
+const popoutButton = document.querySelector("#popout-button");
+const popoutNotice = document.querySelector("#popout-notice");
 const wallCount = document.querySelector("#wall-count");
 const notice = document.querySelector("#wall-notice");
 const emptyWall = document.querySelector("#empty-wall");
@@ -74,6 +76,13 @@ function parseVideoLink(value) {
   const hashTime = new URLSearchParams(url.hash.slice(1)).get("t");
   const start = parseTimestamp(url.searchParams.get("t") || url.searchParams.get("start") || hashTime || "");
   return { id, start };
+}
+
+function watchUrl({ id, start }) {
+  const url = new URL("https://www.youtube.com/watch");
+  url.searchParams.set("v", id);
+  if (start > 0) url.searchParams.set("t", start + "s");
+  return url.href;
 }
 
 function linkLines() {
@@ -139,6 +148,7 @@ function refreshWall() {
   wallCount.textContent = total + (total === 1 ? " video" : " videos");
   playButton.disabled = pending || ready.length === 0;
   pauseButton.disabled = ready.length === 0;
+  popoutButton.disabled = total === 0;
 
   let message = "";
   if (pending) message = "Connecting to YouTube players…";
@@ -170,16 +180,11 @@ function createCard(video, index) {
   const frame = document.createElement("iframe");
   const defaultTitle = "Video " + (index + 1);
   const embed = new URL("https://www.youtube.com/embed/" + video.id);
-  const watch = new URL("https://www.youtube.com/watch");
 
   embed.searchParams.set("enablejsapi", "1");
   embed.searchParams.set("playsinline", "1");
   if (location.origin !== "null") embed.searchParams.set("origin", location.origin);
-  watch.searchParams.set("v", video.id);
-  if (video.start) {
-    embed.searchParams.set("start", video.start);
-    watch.searchParams.set("t", video.start + "s");
-  }
+  if (video.start) embed.searchParams.set("start", video.start);
 
   frame.title = "YouTube " + defaultTitle.toLowerCase();
   frame.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
@@ -187,11 +192,11 @@ function createCard(video, index) {
   frame.referrerPolicy = "strict-origin-when-cross-origin";
   frame.src = embed.href;
   title.textContent = defaultTitle;
-  watchLink.href = watch.href;
+  watchLink.href = watchUrl(video);
   watchLink.setAttribute("aria-label", "Open " + defaultTitle.toLowerCase() + " on YouTube");
   status.textContent = "Connecting";
   card.querySelector(".player-frame").append(frame);
-  return { card, frame, status, pending: true };
+  return { card, frame, status, video, pending: true };
 }
 
 function connectPlayer(item, yt) {
@@ -237,6 +242,21 @@ function removePlayers() {
   grid.replaceChildren();
   for (const item of players) item.player?.destroy();
   players = [];
+  popoutNotice.hidden = true;
+}
+
+function pausePlayers() {
+  for (const item of players) {
+    if (item.ready && !item.failed) item.player.pauseVideo();
+  }
+}
+
+function popoutLink({ video, player, ready, failed, groupStarted }) {
+  if (!ready || failed || !groupStarted || player.getPlayerState() === 0) return watchUrl(video);
+
+  const currentTime = Math.floor(player.getCurrentTime());
+  const start = Number.isSafeInteger(currentTime) && currentTime >= 0 ? currentTime : video.start;
+  return watchUrl({ id: video.id, start });
 }
 
 input.addEventListener("input", () => {
@@ -307,8 +327,32 @@ playButton.addEventListener("click", () => {
   refreshWall();
 });
 
-pauseButton.addEventListener("click", () => {
-  for (const item of players) {
-    if (item.ready && !item.failed) item.player.pauseVideo();
+pauseButton.addEventListener("click", pausePlayers);
+
+popoutButton.addEventListener("click", () => {
+  const url = new URL(location.href);
+  url.hash = new URLSearchParams({ popout: players.map(popoutLink).join("\n") }).toString();
+  const popup = window.open(url.href, "_blank", "popup,width=940,height=720");
+  if (popup) {
+    popup.opener = null;
+    pausePlayers();
+    popoutNotice.textContent = "Pop-out opened. Select Play all in that window.";
+  } else {
+    popoutNotice.textContent = "Your browser blocked the pop-out. Allow pop-ups for this site and try again.";
   }
+  popoutNotice.hidden = false;
 });
+
+const popoutLinks = new URLSearchParams(location.hash.slice(1)).get("popout");
+if (popoutLinks) {
+  input.value = popoutLinks;
+  refreshInput();
+
+  const lines = linkLines();
+  if (lines.length > 0 && lines.length <= LIMIT && lines.every(({ value }) => parseVideoLink(value))) {
+    document.body.classList.add("popout-mode");
+    document.title = "YouTube Multi-Viewer Pop-out";
+    popoutButton.hidden = true;
+    form.requestSubmit();
+  }
+}

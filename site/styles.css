@@ -76,6 +76,7 @@ textarea[aria-invalid="true"] { border-color: #b7384c; }
 .error { color: #a02d3e; }
 .form-actions, .wall-actions { display: flex; align-items: center; gap: 8px; }
 .form-actions { margin-top: 19px; }
+.wall-actions { flex-wrap: wrap; }
 
 .button {
   min-height: 42px;
@@ -104,6 +105,8 @@ textarea[aria-invalid="true"] { border-color: #b7384c; }
 .glyph { display: inline-block; flex-shrink: 0; }
 .play-glyph { border: 5px solid transparent; border-right: 0; border-left: 8px solid currentColor; }
 .pause-glyph { width: 8px; height: 10px; border-inline: 2px solid currentColor; }
+.popout-glyph { width: 11px; height: 9px; border: 1px solid currentColor; border-radius: 2px; position: relative; margin: 3px 2px 0 0; }
+.popout-glyph::after { content: ""; position: absolute; width: 9px; height: 7px; top: -4px; right: -4px; border-top: 1px solid currentColor; border-right: 1px solid currentColor; border-top-right-radius: 2px; }
 .grid-glyph { width: 13px; height: 13px; border: 1.5px solid currentColor; border-radius: 3px; position: relative; }
 .grid-glyph::before, .grid-glyph::after { content: ""; position: absolute; background: currentColor; }
 .grid-glyph::before { width: 1px; height: 100%; left: 50%; }
@@ -163,6 +166,10 @@ textarea[aria-invalid="true"] { border-color: #b7384c; }
 .player-state { color: var(--muted); }
 .youtube-link { color: var(--accent-dark); white-space: nowrap; text-decoration: none; }
 .youtube-link:hover { text-decoration: underline; }
+
+.popout-mode .site-header, .popout-mode h1, .popout-mode .intro, .popout-mode .link-panel { display: none; }
+.popout-mode main { max-width: none; padding: 12px; }
+.popout-mode .workspace { display: block; margin: 0; }
 
 @media (max-width: 790px) {
   main { padding-top: 34px; }
